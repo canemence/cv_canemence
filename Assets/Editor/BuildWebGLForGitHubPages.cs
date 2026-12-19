@@ -30,7 +30,7 @@ public static class BuildWebGLForGitHubPages
         PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
         PlayerSettings.WebGL.decompressionFallback = true;
         PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.None;
-        PlayerSettings.WebGL.emscriptenArgs = "-sERROR_ON_UNDEFINED_SYMBOLS=0";
+        PlayerSettings.WebGL.emscriptenArgs = "";
         PlayerSettings.stripEngineCode = true;
         PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WebGL, ManagedStrippingLevel.Low);
         PlayerSettings.runInBackground = true;
@@ -50,6 +50,14 @@ public static class BuildWebGLForGitHubPages
                 return "Error: Failed to switch build target to WebGL.";
         }
 
+        // Preserve custom full-screen index.html and vercel.json across rebuilds
+        string savedIndexHtml = File.Exists(Path.Combine(OutputDir, "index.html"))
+            ? File.ReadAllText(Path.Combine(OutputDir, "index.html"))
+            : null;
+        string savedVercelJson = File.Exists(Path.Combine(OutputDir, "vercel.json"))
+            ? File.ReadAllText(Path.Combine(OutputDir, "vercel.json"))
+            : null;
+
         if (Directory.Exists(OutputDir))
             Directory.Delete(OutputDir, true);
         Directory.CreateDirectory(OutputDir);
@@ -66,7 +74,11 @@ public static class BuildWebGLForGitHubPages
         if (report.summary.result != BuildResult.Succeeded)
             return $"Error: WebGL build failed ({report.summary.result}), errors={report.summary.totalErrors}";
 
-        // Add .nojekyll so GitHub Pages serves Unity WebGL Build/ files without Jekyll filtering
+        // Restore full-screen index.html and vercel.json + keep .nojekyll
+        if (!string.IsNullOrEmpty(savedIndexHtml))
+            File.WriteAllText(Path.Combine(OutputDir, "index.html"), savedIndexHtml);
+        if (!string.IsNullOrEmpty(savedVercelJson))
+            File.WriteAllText(Path.Combine(OutputDir, "vercel.json"), savedVercelJson);
         File.WriteAllText(Path.Combine(OutputDir, ".nojekyll"), "");
 
         double mb = report.summary.totalSize / (1024.0 * 1024.0);
