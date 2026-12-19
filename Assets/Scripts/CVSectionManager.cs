@@ -12,6 +12,7 @@ public class CVSectionManager : MonoBehaviour
     [SerializeField] private GraphicRaycaster[] sectionWorldRaycasters;
 
     private int currentSection = 0;
+    private GameObject cachedPlayer;
     public int CurrentSection => currentSection;
 
     private void Start()
@@ -107,6 +108,23 @@ public class CVSectionManager : MonoBehaviour
                 if (sectionWorldRaycasters[i] != null)
                     sectionWorldRaycasters[i].enabled = (i == index);
             }
+        }
+
+        // İletişim (monitör) yakın çekiminde koltukta oturan karakter ekranı kapatmasın
+        SetPlayerRenderersVisible(index != 3);
+    }
+
+    private void SetPlayerRenderersVisible(bool visible)
+    {
+        if (cachedPlayer == null)
+            cachedPlayer = GameObject.Find("Player");
+        if (cachedPlayer == null) return;
+
+        var renderers = cachedPlayer.GetComponentsInChildren<Renderer>(true);
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            if (renderers[i] != null)
+                renderers[i].enabled = visible;
         }
     }
 
