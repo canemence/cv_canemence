@@ -161,12 +161,13 @@
     }
 
     const buildUrl = "Build";
-    const loaderUrl = buildUrl + "/docs.loader.js";
+    const v = "?v=20261219b";
+    const loaderUrl = buildUrl + "/docs.loader.js" + v;
     const config = {
       arguments: [],
-      dataUrl: buildUrl + "/docs.data.unityweb",
-      frameworkUrl: buildUrl + "/docs.framework.js.unityweb",
-      codeUrl: buildUrl + "/docs.wasm.unityweb",
+      dataUrl: buildUrl + "/docs.data.unityweb" + v,
+      frameworkUrl: buildUrl + "/docs.framework.js.unityweb" + v,
+      codeUrl: buildUrl + "/docs.wasm.unityweb" + v,
       streamingAssetsUrl: "StreamingAssets",
       fullscreenElementID: "unity-fullscreen-container",
       companyName: "CanEmence",
