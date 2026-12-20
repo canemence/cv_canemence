@@ -30,6 +30,7 @@ public class WakeUpSequence : MonoBehaviour
     private bool isSeated = false;
     private int wakeClickCount = 0;
 
+    private RectTransform wakeRect;
     private RectTransform takilRect;
     private RectTransform canvasRect;
     private UnityEngine.UI.Button takilBtnComp;
@@ -63,6 +64,16 @@ public class WakeUpSequence : MonoBehaviour
 
     private void CacheTakilReferences()
     {
+        if (wakeUpButton != null)
+        {
+            wakeRect = wakeUpButton.GetComponent<RectTransform>();
+            if (canvasRect == null)
+            {
+                var wc = wakeUpButton.GetComponentInParent<Canvas>();
+                if (wc != null) canvasRect = wc.GetComponent<RectTransform>();
+            }
+        }
+
         if (takilButton == null) return;
 
         takilRect = takilButton.GetComponent<RectTransform>();
@@ -84,6 +95,8 @@ public class WakeUpSequence : MonoBehaviour
                 wakeUpButton.SetActive(inRoomOverview);
             if (wakeClickCount == 1 && speechBubble != null && speechBubble.activeSelf != inRoomOverview)
                 speechBubble.SetActive(inRoomOverview);
+            if (inRoomOverview)
+                UpdateWakePosition();
             return;
         }
 
@@ -95,6 +108,27 @@ public class WakeUpSequence : MonoBehaviour
         if (!inRoomOverview) return;
 
         UpdateTakilPosition();
+    }
+
+    private void UpdateWakePosition()
+    {
+        var cam = Camera.main;
+        if (cam == null || wakeRect == null || canvasRect == null) return;
+
+        // Yatakta yatan karakterin sol yanına hizala (hem dik hem yatay ekranda yatağın yanında kalır)
+        Vector3 worldAnchor = transform.position + new Vector3(-0.35f, 0.55f, -0.15f);
+        Vector3 screenPoint = cam.WorldToScreenPoint(worldAnchor);
+        if (screenPoint.z <= 0f) return;
+
+        if (RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screenPoint, null, out Vector2 localPoint))
+        {
+            bool isPortrait = Screen.height > Screen.width;
+            Vector2 wakeOffset = isPortrait ? new Vector2(0f, 34f) : new Vector2(-58f, 22f);
+            wakeRect.anchorMin = new Vector2(0.5f, 0.5f);
+            wakeRect.anchorMax = new Vector2(0.5f, 0.5f);
+            wakeRect.pivot = new Vector2(0.5f, 0.5f);
+            wakeRect.anchoredPosition = ClampToCanvas(localPoint + wakeOffset, wakeRect.rect.size);
+        }
     }
 
     private void UpdateTakilPosition()
@@ -110,11 +144,24 @@ public class WakeUpSequence : MonoBehaviour
 
         if (RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screenPoint, null, out Vector2 localPoint))
         {
+            bool isPortrait = Screen.height > Screen.width;
+            Vector2 offset = isPortrait ? new Vector2(-38f, 26f) : takilScreenOffset;
             takilRect.anchorMin = new Vector2(0.5f, 0.5f);
             takilRect.anchorMax = new Vector2(0.5f, 0.5f);
             takilRect.pivot = new Vector2(0.5f, 0.5f);
-            takilRect.anchoredPosition = localPoint + takilScreenOffset;
+            takilRect.anchoredPosition = ClampToCanvas(localPoint + offset, takilRect.rect.size);
         }
+    }
+
+    private Vector2 ClampToCanvas(Vector2 pos, Vector2 elemSize)
+    {
+        if (canvasRect == null) return pos;
+        Rect r = canvasRect.rect;
+        float padX = elemSize.x * 0.5f + 16f;
+        float padY = elemSize.y * 0.5f + 16f;
+        pos.x = Mathf.Clamp(pos.x, r.xMin + padX, r.xMax - padX);
+        pos.y = Mathf.Clamp(pos.y, r.yMin + padY, r.yMax - padY);
+        return pos;
     }
 
     public void TriggerWakeUp()

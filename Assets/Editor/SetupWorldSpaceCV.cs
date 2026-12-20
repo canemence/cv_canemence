@@ -317,10 +317,10 @@ public static class SetupWorldSpaceCV
             "Uyandır!",
             canvasTransform,
             new Vector2(0.35f, 0.62f),
-            new Vector2(108f, 30f),
+            new Vector2(126f, 38f),
             new Color(0.11f, 0.56f, 0.28f, 0.96f),
             new Color(0.98f, 0.84f, 0.16f, 0.85f),
-            14f,
+            16f,
             font);
 
         var btnWake = btnWakeGo.GetComponent<UnityEngine.UI.Button>();
@@ -335,10 +335,10 @@ public static class SetupWorldSpaceCV
             "Takıl",
             canvasTransform,
             new Vector2(0.5f, 0.5f),
-            new Vector2(104f, 34f),
+            new Vector2(114f, 36f),
             new Color(0.08f, 0.16f, 0.34f, 0.96f),
             new Color(0.98f, 0.82f, 0.12f, 0.95f),
-            16f,
+            16.5f,
             font);
 
         btnTakilGo.AddComponent<CanvasGroup>();
