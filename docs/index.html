@@ -112,6 +112,60 @@
       line-height: 1.5;
       text-align: center;
     }
+    #mobile-rotate-warning {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      max-width: min(360px, 88vw);
+      margin-top: 6px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(250, 204, 21, 0.14);
+      border: 1.5px solid rgba(250, 204, 21, 0.65);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      text-align: left;
+    }
+    #mobile-rotate-warning.visible {
+      display: flex;
+    }
+    @media (max-width: 900px) and (pointer: coarse), (max-width: 768px) {
+      #mobile-rotate-warning {
+        display: flex;
+      }
+    }
+    .rotate-icon {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9px;
+      background: rgba(250, 204, 21, 0.2);
+      color: #facc15;
+      animation: tiltPhone 2.2s ease-in-out infinite;
+    }
+    @keyframes tiltPhone {
+      0%, 20% { transform: rotate(0deg); }
+      55%, 80% { transform: rotate(-90deg); }
+      100% { transform: rotate(0deg); }
+    }
+    .rotate-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .rotate-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fde047;
+      letter-spacing: 0.01em;
+    }
+    .rotate-desc {
+      font-size: 12.5px;
+      line-height: 1.35;
+      color: #e2e8f0;
+    }
     #rotate-hint {
       position: fixed;
       left: 12px;
@@ -169,6 +223,18 @@
     <div class="subtitle">Unity 3D sahnesi yükleniyor...</div>
     <div class="bar-track"><div id="bar-fill"></div></div>
     <div id="progress-text">0%</div>
+    <div id="mobile-rotate-warning" role="status" aria-live="polite">
+      <div class="rotate-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="6" y="2" width="12" height="20" rx="2.5"></rect>
+          <line x1="12" y1="18" x2="12.01" y2="18"></line>
+        </svg>
+      </div>
+      <div class="rotate-copy">
+        <div class="rotate-title">Ekranı Yan Çevirin</div>
+        <div class="rotate-desc">En iyi 3D deneyim için telefonunuzu yatay konuma getirin.</div>
+      </div>
+    </div>
     <div id="error-box"></div>
   </div>
 
@@ -191,9 +257,18 @@
     const progressText = document.querySelector("#progress-text");
     const errorBox = document.querySelector("#error-box");
     const fullscreenBtn = document.querySelector("#fullscreen-btn");
+    const mobileRotateWarning = document.querySelector("#mobile-rotate-warning");
+    const pageOpenedAt = performance.now();
 
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isMobile = isIOS ||
+      /Android|webOS|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(navigator.userAgent) ||
+      (window.matchMedia && window.matchMedia("(pointer: coarse)").matches && Math.min(window.innerWidth, window.innerHeight) <= 900);
+
+    if (isMobile && mobileRotateWarning) {
+      mobileRotateWarning.classList.add("visible");
+    }
     if (isIOS && !document.fullscreenEnabled && !document.webkitFullscreenEnabled) {
       fullscreenBtn.style.display = "none";
     }
@@ -234,8 +309,21 @@
       }).then((unityInstance) => {
         barFill.style.width = "100%";
         progressText.textContent = "100%";
-        overlay.classList.add("hidden");
-        setTimeout(() => overlay.remove(), 400);
+
+        const hideOverlay = () => {
+          overlay.classList.add("hidden");
+          setTimeout(() => overlay.remove(), 400);
+        };
+
+        // Mobilde dik ekrandayken açılış uyarısının okunabilmesi için en az 2.2 sn göster
+        const isPortraitNow = window.innerHeight > window.innerWidth;
+        const minSplashMs = (isMobile && isPortraitNow) ? 2200 : 0;
+        const remainingMs = Math.max(0, minSplashMs - (performance.now() - pageOpenedAt));
+        if (remainingMs > 0) {
+          setTimeout(hideOverlay, remainingMs);
+        } else {
+          hideOverlay();
+        }
 
         fullscreenBtn.onclick = () => {
           unityInstance.SetFullscreen(1);
